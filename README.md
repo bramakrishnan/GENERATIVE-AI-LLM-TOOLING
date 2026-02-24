@@ -1,36 +1,88 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Minimal RAG demo (Next.js + LangChain.js)
 
-## Getting Started
+This is a Next.js App Router + TypeScript demo using an in-memory `MemoryVectorStore` and OpenAI via LangChain.js.
 
-First, run the development server:
+## Requirements
+
+- Node.js 18+
+- An OpenAI API key
+
+## Environment
+
+`.env.local` should contain:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+OPENAI_API_KEY="your-key"
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+You asked for this export format as well:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+export OPENAI_API_KEY="your-key"
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Run
 
-## Learn More
+```bash
+npm install
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Open:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `http://localhost:3000/rag-demo`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Auth headers
 
-## Deploy on Vercel
+All API routes require:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `x-tenant-id`
+- `x-user-id`
+- `x-role` (`admin` or `user`)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Ingest routes require `x-role: admin`.
+
+## API examples (curl)
+
+### Ingest JSON
+
+```bash
+curl -X POST http://localhost:3000/api/ingest \
+	-H "Content-Type: application/json" \
+	-H "x-tenant-id: tenant-a" \
+	-H "x-user-id: admin-1" \
+	-H "x-role: admin" \
+	-d '{"docs":[{"source":"notes","text":"Paris is the capital of France."}]}'
+```
+
+### Ingest file
+
+```bash
+curl -X POST http://localhost:3000/api/ingest-file \
+	-H "x-tenant-id: tenant-a" \
+	-H "x-user-id: admin-1" \
+	-H "x-role: admin" \
+	-F "file=@./sample.txt"
+```
+
+### Ask
+
+```bash
+curl -X POST http://localhost:3000/api/ask \
+	-H "Content-Type: application/json" \
+	-H "x-tenant-id: tenant-a" \
+	-H "x-user-id: user-1" \
+	-H "x-role: user" \
+	-d '{"question":"What is the capital of France?","promptId":"rag_default"}'
+```
+
+### Ask stream (`-N`)
+
+```bash
+curl -N -X POST http://localhost:3000/api/ask-stream \
+	-H "Content-Type: application/json" \
+	-H "x-tenant-id: tenant-a" \
+	-H "x-user-id: user-1" \
+	-H "x-role: user" \
+	-d '{"question":"What is the capital of France?","promptId":"rag_strict"}'
+```

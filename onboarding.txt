@@ -1,0 +1,6 @@
+Onboarding Guide (v1)
+
+1) Accounts: New employees should receive email, repo access, and HR portal access within 24 hours.
+2) Setup: Install Node.js LTS, Git, and company VPN.
+3) Security: Enable MFA on all accounts before accessing production data.
+4) First Week: Complete security training, read the handbook, and meet your buddy.
